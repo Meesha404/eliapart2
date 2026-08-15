@@ -7,6 +7,7 @@
 
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
 
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -19,10 +20,8 @@
 
     .app { display: flex; height: 100vh; }
 
-    /* ── MAP ── */
     #map { flex: 3; height: 100vh; }
 
-    /* ── PANEL ── */
     .panel {
       flex: 1;
       min-width: 270px;
@@ -34,25 +33,10 @@
       overflow: hidden;
     }
 
-    .panel-header {
-      padding: 18px 18px 12px;
-      border-bottom: 1px solid #30363d;
-    }
+    .panel-header { padding: 18px 18px 12px; border-bottom: 1px solid #30363d; }
+    .panel-header h1 { font-size: 1rem; font-weight: 600; color: #f0f6fc; margin-bottom: 4px; }
+    .panel-header p { font-size: 0.7rem; color: #8b949e; line-height: 1.5; }
 
-    .panel-header h1 {
-      font-size: 1rem;
-      font-weight: 600;
-      color: #f0f6fc;
-      margin-bottom: 4px;
-    }
-
-    .panel-header p {
-      font-size: 0.7rem;
-      color: #8b949e;
-      line-height: 1.5;
-    }
-
-    /* data source badge */
     .source-badge {
       display: inline-flex;
       align-items: center;
@@ -66,164 +50,27 @@
       color: #3fb950;
       border: 1px solid #2ea043;
     }
-
-    .source-badge.fallback {
-      background: #3a2a1f;
-      color: #d29922;
-      border-color: #9e6a03;
-    }
-
+    .source-badge.fallback { background: #3a2a1f; color: #d29922; border-color: #9e6a03; }
     .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 
     .panel-body { flex: 1; overflow-y: auto; padding: 16px 18px; }
 
-    /* ── CONTROLS ── */
     .ctrl { margin-bottom: 20px; }
-
     .ctrl-label {
-      font-size: 0.68rem;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      color: #8b949e;
-      margin-bottom: 8px;
-      display: block;
+      font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.8px;
+      color: #8b949e; margin-bottom: 8px; display: block;
     }
 
-    /* Big MW display */
-    .mw-display {
-      text-align: center;
-      font-size: 2.4rem;
-      font-weight: 700;
-      color: #58a6ff;
-      line-height: 1;
-      margin-bottom: 4px;
-    }
+    .mw-display { text-align: center; font-size: 2.4rem; font-weight: 700; color: #58a6ff; line-height: 1; margin-bottom: 4px; }
+    .mw-sub { text-align: center; font-size: 0.68rem; color: #8b949e; margin-bottom: 10px; }
 
-    .mw-sub {
-      text-align: center;
-      font-size: 0.68rem;
-      color: #8b949e;
-      margin-bottom: 10px;
-    }
-
-    input[type=range] {
-      width: 100%;
-      accent-color: #58a6ff;
-      cursor: pointer;
-    }
+    input[type=range] { width: 100%; accent-color: #58a6ff; cursor: pointer; }
 
     select {
-      width: 100%;
-      padding: 8px 10px;
-      background: #21262d;
-      border: 1px solid #30363d;
-      color: #e6edf3;
-      border-radius: 6px;
-      font-size: 0.82rem;
-      cursor: pointer;
+      width: 100%; padding: 8px 10px; background: #21262d; border: 1px solid #30363d;
+      color: #e6edf3; border-radius: 6px; font-size: 0.82rem; cursor: pointer;
     }
-
     select:hover { border-color: #58a6ff; }
-
-    /* ── STATS GRID ── */
-    .stats {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 20px;
-    }
-
-    .stat {
-      background: #21262d;
-      border: 1px solid #30363d;
-      border-radius: 8px;
-      padding: 10px 8px;
-      text-align: center;
-    }
-
-    .stat .val {
-      font-size: 1.5rem;
-      font-weight: 700;
-      color: #f0f6fc;
-      line-height: 1;
-    }
-
-    .stat .lbl {
-      font-size: 0.62rem;
-      color: #8b949e;
-      margin-top: 4px;
-    }
-
-    .stat.green .val { color: #3fb950; }
-    .stat.red   .val { color: #f85149; }
-    .stat.blue  .val { color: #58a6ff; }
-
-    /* ── INSIGHT CALLOUT ── */
-    .insight {
-      background: #1c2128;
-      border: 1px solid #30363d;
-      border-left: 3px solid #58a6ff;
-      border-radius: 6px;
-      padding: 10px 12px;
-      margin-bottom: 20px;
-      font-size: 0.75rem;
-      color: #8b949e;
-      line-height: 1.6;
-    }
-
-    .insight strong { color: #f0f6fc; }
-
-    /* ── SUBSTATION LIST ── */
-    .list-header {
-      font-size: 0.68rem;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      color: #8b949e;
-      margin-bottom: 8px;
-    }
-
-    .sub-list { display: flex; flex-direction: column; gap: 6px; }
-
-    .sub-item {
-      background: #21262d;
-      border: 1px solid #30363d;
-      border-radius: 6px;
-      padding: 9px 11px;
-      cursor: pointer;
-      transition: border-color 0.15s, background 0.15s;
-      border-left: 3px solid transparent;
-    }
-
-    .sub-item:hover { background: #2d333b; }
-    .sub-item.ok     { border-left-color: #3fb950; }
-    .sub-item.warn   { border-left-color: #d29922; }
-    .sub-item.blocked{ border-left-color: #f85149; opacity: 0.6; }
-
-    .sub-name {
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: #f0f6fc;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .sub-cap {
-      font-size: 0.65rem;
-      color: #8b949e;
-      margin-top: 3px;
-    }
-
-    .badge {
-      font-size: 0.6rem;
-      font-weight: 600;
-      padding: 2px 6px;
-      border-radius: 10px;
-    }
-
-    .badge.ok      { background: #1f3a1f; color: #3fb950; }
-    .badge.warn    { background: #3a2a1f; color: #d29922; }
-    .badge.blocked { background: #3a1f1f; color: #f85149; }
 
     /* ── LIVE FLOW PANEL ── */
     .live-panel {
@@ -233,113 +80,90 @@
       padding: 12px 14px;
       margin-bottom: 20px;
     }
-
-    .live-panel-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 8px;
-    }
-
+    .live-panel-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
     .live-panel-title {
-      font-size: 0.7rem;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      color: #8b949e;
-      display: flex;
-      align-items: center;
-      gap: 6px;
+      font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.6px; color: #8b949e;
+      display: flex; align-items: center; gap: 6px;
     }
-
-    .live-dot {
-      width: 8px; height: 8px; border-radius: 50%;
-      background: #8b949e;
-      flex-shrink: 0;
-    }
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #8b949e; flex-shrink: 0; }
     .live-dot.live    { background: #3fb950; box-shadow: 0 0 6px #3fb95088; animation: pulse 2s infinite; }
     .live-dot.loading { background: #58a6ff; }
     .live-dot.offline { background: #f85149; }
-
     @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
 
     .live-refresh-btn {
-      background: #21262d;
-      border: 1px solid #30363d;
-      color: #8b949e;
-      font-size: 0.62rem;
-      padding: 3px 8px;
-      border-radius: 5px;
-      cursor: pointer;
+      background: #21262d; border: 1px solid #30363d; color: #8b949e;
+      font-size: 0.62rem; padding: 3px 8px; border-radius: 5px; cursor: pointer;
     }
     .live-refresh-btn:hover { border-color: #58a6ff; color: #58a6ff; }
+    .live-refresh-btn:disabled { opacity: 0.5; cursor: default; }
 
-    .live-status-text {
-      font-size: 0.75rem;
-      color: #e6edf3;
-      font-weight: 600;
-      margin-bottom: 3px;
-    }
-
-    .live-sub-text {
-      font-size: 0.65rem;
-      color: #8b949e;
-      line-height: 1.5;
-    }
-
+    .live-status-text { font-size: 0.75rem; color: #e6edf3; font-weight: 600; margin-bottom: 3px; }
+    .live-sub-text { font-size: 0.65rem; color: #8b949e; line-height: 1.5; }
     .live-note {
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px solid #30363d;
-      font-size: 0.6rem;
-      color: #555;
-      line-height: 1.5;
+      margin-top: 8px; padding-top: 8px; border-top: 1px solid #30363d;
+      font-size: 0.6rem; color: #555; line-height: 1.5;
     }
 
-    /* ── LEGEND ── */
-    .legend {
-      margin-top: 20px;
-      padding-top: 16px;
-      border-top: 1px solid #30363d;
-      font-size: 0.7rem;
-      color: #8b949e;
-      line-height: 2;
-    }
+    /* ── STATS GRID ── */
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 20px; }
+    .stat { background: #21262d; border: 1px solid #30363d; border-radius: 8px; padding: 10px 8px; text-align: center; }
+    .stat .val { font-size: 1.5rem; font-weight: 700; color: #f0f6fc; line-height: 1; }
+    .stat .lbl { font-size: 0.62rem; color: #8b949e; margin-top: 4px; }
+    .stat.green .val { color: #3fb950; }
+    .stat.red   .val { color: #f85149; }
+    .stat.blue  .val { color: #58a6ff; }
 
+    .insight {
+      background: #1c2128; border: 1px solid #30363d; border-left: 3px solid #58a6ff;
+      border-radius: 6px; padding: 10px 12px; margin-bottom: 20px;
+      font-size: 0.75rem; color: #8b949e; line-height: 1.6;
+    }
+    .insight strong { color: #f0f6fc; }
+
+    .list-header { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.8px; color: #8b949e; margin-bottom: 8px; }
+    .sub-list { display: flex; flex-direction: column; gap: 6px; max-height: 320px; overflow-y: auto; }
+
+    .sub-item {
+      background: #21262d; border: 1px solid #30363d; border-radius: 6px; padding: 9px 11px;
+      cursor: pointer; transition: border-color 0.15s, background 0.15s; border-left: 3px solid transparent;
+    }
+    .sub-item:hover { background: #2d333b; }
+    .sub-item.ok     { border-left-color: #3fb950; }
+    .sub-item.warn   { border-left-color: #d29922; }
+    .sub-item.blocked{ border-left-color: #f85149; opacity: 0.6; }
+
+    .sub-name { font-size: 0.8rem; font-weight: 600; color: #f0f6fc; display: flex; justify-content: space-between; align-items: center; }
+    .sub-cap { font-size: 0.65rem; color: #8b949e; margin-top: 3px; }
+
+    .badge { font-size: 0.6rem; font-weight: 600; padding: 2px 6px; border-radius: 10px; }
+    .badge.ok      { background: #1f3a1f; color: #3fb950; }
+    .badge.warn    { background: #3a2a1f; color: #d29922; }
+    .badge.blocked { background: #3a1f1f; color: #f85149; }
+
+    .legend { margin-top: 20px; padding-top: 16px; border-top: 1px solid #30363d; font-size: 0.7rem; color: #8b949e; line-height: 2; }
     .leg { display: flex; align-items: center; gap: 7px; }
     .leg-dot { width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0; }
 
-    /* loading overlay */
     #loading {
-      position: fixed;
-      inset: 0;
-      background: rgba(13,17,23,0.85);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      z-index: 9999;
-      gap: 14px;
+      position: fixed; inset: 0; background: rgba(13,17,23,0.95);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      z-index: 9999; gap: 14px;
     }
-
     #loading p { color: #8b949e; font-size: 0.85rem; }
-
-    .spinner {
-      width: 36px; height: 36px;
-      border: 3px solid #30363d;
-      border-top-color: #58a6ff;
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
+    #loading .err {
+      color: #f85149; background: #1c2128; border: 1px solid #30363d; border-radius: 8px;
+      padding: 16px 20px; max-width: 360px; font-size: 0.8rem; line-height: 1.6;
     }
-
+    .spinner { width: 36px; height: 36px; border: 3px solid #30363d; border-top-color: #58a6ff; border-radius: 50%; animation: spin 0.8s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
   </style>
 </head>
 <body>
 
-<!-- Loading overlay -->
 <div id="loading">
   <div class="spinner"></div>
-  <p id="loading-msg">Fetching live Elia grid data…</p>
+  <p id="loading-msg">Loading Elia hosting capacity data…</p>
 </div>
 
 <div class="app">
@@ -351,40 +175,34 @@
       <p>Where can a data center connect to the Belgian high-voltage grid?</p>
       <div class="source-badge" id="source-badge">
         <span class="dot"></span>
-        <span id="source-text">Checking Elia API…</span>
+        <span id="source-text">Loading…</span>
       </div>
     </div>
 
     <div class="panel-body">
 
-      <!-- TARGET MW -->
       <div class="ctrl">
         <span class="ctrl-label">🎯 Your target capacity</span>
-        <div class="mw-display" id="mw-display">10 MW</div>
+        <div class="mw-display" id="mw-display">100 MW</div>
         <div class="mw-sub">drag to set data center size</div>
-        <input type="range" id="mw-slider" min="10" max="500" step="10" value="10" />
+        <input type="range" id="mw-slider" min="10" max="500" step="10" value="100" />
       </div>
 
-      <!-- FLEXIBILITY -->
       <div class="ctrl">
-        <span class="ctrl-label">⚡ Demand flexibility</span>
+        <span class="ctrl-label">⚡ Demand flexibility commitment</span>
         <div class="mw-display" id="flex-display" style="color:#3fb950;">0%</div>
-        <div class="mw-sub">like the Elia LinkedIn post — flexibility unlocks spots</div>
-        <input type="range" id="flex-slider" min="0" max="20" step="5" value="0" />
+        <div class="mw-sub">based on Elia's published flexibility tiers</div>
+        <input type="range" id="flex-slider" min="0" max="3" step="1" value="0" />
       </div>
 
-      <!-- VOLTAGE FILTER -->
       <div class="ctrl">
         <span class="ctrl-label">🔌 Voltage level</span>
         <select id="voltage-filter">
           <option value="all">All voltage levels</option>
-          <option value="380">380 kV (hyperscale)</option>
-          <option value="150">150 kV (large)</option>
-          <option value="70">70 kV (medium)</option>
         </select>
       </div>
 
-      <!-- LIVE GRID STRESS (Elia Open Data — ods124 physical flows) -->
+      <!-- LIVE GRID STRESS — Elia Open Data (ods124), separate feed -->
       <div class="live-panel">
         <div class="live-panel-header">
           <span class="live-panel-title">
@@ -396,49 +214,34 @@
         <div class="live-status-text" id="live-status-text">Checking Elia live feed…</div>
         <div class="live-sub-text" id="live-sub-text">&nbsp;</div>
         <div class="live-note">
-          Source: Elia Open Data Portal, dataset ods124 (380kV line loading, updated every 15 min).
-          This is a separate feed from the substation capacity data below — it reflects real-time
-          transmission line stress, not connection headroom. Falls back to last-known status if
-          Elia's portal is unreachable.
+          Source: Elia Open Data Portal, dataset ods124 (380kV line loading, published every
+          15 min). This is a separate feed from the substation capacity numbers below — it
+          confirms API reachability and record volume, not a specific line's loading %, since
+          that field could not be verified while the portal was intermittently down. Falls back
+          to an offline state if Elia's API is unreachable.
         </div>
       </div>
 
-      <!-- STATS -->
       <div class="stats">
-        <div class="stat green">
-          <div class="val" id="s-ok">0</div>
-          <div class="lbl">Can connect</div>
-        </div>
-        <div class="stat red">
-          <div class="val" id="s-blocked">0</div>
-          <div class="lbl">Constrained</div>
-        </div>
-        <div class="stat blue">
-          <div class="val" id="s-unlocked">0</div>
-          <div class="lbl">Unlocked by flex</div>
-        </div>
-        <div class="stat">
-          <div class="val" id="s-total">0</div>
-          <div class="lbl">Substations</div>
-        </div>
+        <div class="stat green"><div class="val" id="s-ok">0</div><div class="lbl">Can connect</div></div>
+        <div class="stat red"><div class="val" id="s-blocked">0</div><div class="lbl">Constrained</div></div>
+        <div class="stat blue"><div class="val" id="s-unlocked">0</div><div class="lbl">Unlocked by flex</div></div>
+        <div class="stat"><div class="val" id="s-total">0</div><div class="lbl">Substations</div></div>
       </div>
 
-      <!-- INSIGHT CALLOUT -->
       <div class="insight" id="insight-box">
-        Set your target MW and drag the flexibility slider to see how demand flexibility unlocks grid capacity — replicating Elia's own analysis.
+        <strong>Loading Elia hosting capacity data…</strong>
       </div>
 
-      <!-- SUBSTATION LIST -->
       <div class="list-header">Substations (click to zoom)</div>
       <div class="sub-list" id="sub-list"></div>
 
-      <!-- LEGEND -->
       <div class="legend">
         <div class="leg"><div class="leg-dot" style="background:#3fb950;"></div> Can connect at target MW</div>
         <div class="leg"><div class="leg-dot" style="background:#d29922;"></div> Marginal (within 20%)</div>
         <div class="leg"><div class="leg-dot" style="background:#f85149;"></div> Insufficient capacity</div>
         <div class="leg"><div class="leg-dot" style="background:#58a6ff; opacity:0.7; outline: 2px dashed #58a6ff; outline-offset:1px;"></div> Unlocked by flexibility</div>
-        <div style="margin-top:6px; color:#555;">Bubble size = available MW headroom<br>Data: Elia Open Data Portal</div>
+        <div style="margin-top:6px; color:#555;">Bubble size = available MW headroom<br>Source: Elia Hosting Capacity Map (Excel export)</div>
       </div>
 
     </div>
@@ -449,58 +252,17 @@
 // ================================================================
 //  CONFIG
 // ================================================================
+const HOSTING_CAPACITY_FILE = 'Hosting_capacity.xlsx'; // real Elia export, same folder as this HTML
 const ELIA_BASE = 'https://opendata.elia.be/api/explore/v2.1';
+const FLEX_LEVELS = [0, 5, 10, 20]; // the only flexibility % values Elia actually publishes
 
-// Substation dataset (ods175 = Belgian HV substations with geo)
-const SUBSTATIONS_URL =
-  `${ELIA_BASE}/catalog/datasets/ods175/records?limit=100&select=name,voltage,geo_point_2d`;
-
-// ================================================================
-//  FALLBACK DATA
-//  Used when Elia API is unavailable (portal overloaded etc.)
-//  Based on publicly known Belgian 150kV/380kV substations.
-//  availableMw = estimated headroom for new connections.
-// ================================================================
-const FALLBACK_SUBSTATIONS = [
-  { name:"Bruegel (Brussels)",    lat:50.854, lng:4.352,  voltage:150, availableMw:280 },
-  { name:"Drogenbos",             lat:50.783, lng:4.288,  voltage:380, availableMw:420 },
-  { name:"Lint (Antwerp)",        lat:51.119, lng:4.562,  voltage:380, availableMw:510 },
-  { name:"Van Eyck (Gent)",       lat:51.035, lng:3.712,  voltage:380, availableMw:380 },
-  { name:"Mercator (Bruges)",     lat:51.197, lng:3.206,  voltage:150, availableMw:120 },
-  { name:"Rimière (Liège)",       lat:50.612, lng:5.611,  voltage:380, availableMw:340 },
-  { name:"Achène (Namur)",        lat:50.298, lng:5.166,  voltage:150, availableMw:95  },
-  { name:"Gouy (Charleroi)",      lat:50.443, lng:4.491,  voltage:150, availableMw:160 },
-  { name:"Seraing",               lat:50.596, lng:5.512,  voltage:150, availableMw:75  },
-  { name:"Courcelles",            lat:50.457, lng:4.378,  voltage:150, availableMw:110 },
-  { name:"Gramme",                lat:50.549, lng:5.315,  voltage:380, availableMw:450 },
-  { name:"Monceau",               lat:50.417, lng:4.415,  voltage:380, availableMw:290 },
-  { name:"Zandvliet (port)",      lat:51.348, lng:4.274,  voltage:380, availableMw:600 },
-  { name:"Heimolen (Sint-N.)",    lat:51.142, lng:4.231,  voltage:380, availableMw:520 },
-  { name:"Lillo",                 lat:51.307, lng:4.294,  voltage:150, availableMw:200 },
-  { name:"Massenhoven",           lat:51.196, lng:4.698,  voltage:150, availableMw:145 },
-  { name:"Uccle",                 lat:50.797, lng:4.361,  voltage:150, availableMw:85  },
-  { name:"Schaerbeek-Formation",  lat:50.879, lng:4.387,  voltage:150, availableMw:130 },
-  { name:"Avelgem",               lat:50.776, lng:3.451,  voltage:380, availableMw:310 },
-  { name:"Horta (Kortrijk)",      lat:50.845, lng:3.307,  voltage:150, availableMw:90  },
-  { name:"Brecht",                lat:51.360, lng:4.630,  voltage:150, availableMw:175 },
-  { name:"Harelbeke",             lat:50.851, lng:3.314,  voltage:150, availableMw:105 },
-  { name:"Romsée",                lat:50.587, lng:5.618,  voltage:380, availableMw:395 },
-  { name:"Villeroux (Arlon)",     lat:49.695, lng:5.784,  voltage:150, availableMw:55  },
-  { name:"Nemo Link (Zeebrugge)", lat:51.357, lng:3.174,  voltage:380, availableMw:500 },
-];
-
-// ================================================================
-//  STATE
-// ================================================================
 let substations = [];
 let leafletMarkers = [];
-let usingLiveData = false;
 
 // ================================================================
 //  MAP INIT
 // ================================================================
 const map = L.map('map').setView([50.65, 4.5], 8);
-
 L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
   attribution: '&copy; OSM & CartoDB | Elia Open Data',
   subdomains: 'abcd',
@@ -508,35 +270,99 @@ L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
 }).addTo(map);
 
 // ================================================================
+//  LOAD REAL HOSTING CAPACITY DATA (Elia's own Excel export)
+// ================================================================
+async function loadHostingCapacity() {
+  setLoadingMsg('Fetching Elia hosting capacity export…');
+  const res = await fetch(HOSTING_CAPACITY_FILE);
+  if (!res.ok) throw new Error(`HTTP ${res.status} — could not load ${HOSTING_CAPACITY_FILE}`);
+
+  const buf = await res.arrayBuffer();
+  const wb = XLSX.read(buf);
+  const sheet = wb.Sheets[wb.SheetNames[0]];
+  const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+
+  // Row 0: main headers (Site, Substation, Voltage, Lon, Lat, "Hosting Capacity (MW)")
+  // Row 1: sub-headers (Load_0%_flex, Load_5%_flex, Load_10%_flex, Load_20%_flex, Prod_..., ...)
+  const subHeaders = rows[1].map(h => String(h).trim());
+  const col = name => subHeaders.indexOf(name);
+
+  const siteIdx    = 0;
+  const voltIdx     = 2;
+  const lonIdx      = 3;
+  const latIdx      = 4;
+  const load0Idx    = col('Load_0%_flex');
+  const load5Idx    = col('Load_5%_flex');
+  const load10Idx   = col('Load_10%_flex');
+  const load20Idx   = col('Load_20%_flex');
+
+  if ([load0Idx, load5Idx, load10Idx, load20Idx].some(i => i === -1)) {
+    throw new Error('Expected Load_x%_flex columns not found in Excel file');
+  }
+
+  substations = rows.slice(2)
+    .filter(r => r[siteIdx] && String(r[siteIdx]).trim() !== '')
+    .map(r => {
+      const lat = parseFloat(r[latIdx]);
+      const lng = parseFloat(r[lonIdx]);
+      if (isNaN(lat) || isNaN(lng)) return null;
+      return {
+        name: String(r[siteIdx]).trim(),
+        voltage: parseInt(r[voltIdx]) || 0,
+        lat, lng,
+        capacity: {
+          0:  parseFloat(r[load0Idx])  || 0,
+          5:  parseFloat(r[load5Idx])  || 0,
+          10: parseFloat(r[load10Idx]) || 0,
+          20: parseFloat(r[load20Idx]) || 0,
+        }
+      };
+    })
+    .filter(Boolean);
+
+  if (!substations.length) throw new Error('No substations parsed from Excel file');
+
+  setSourceBadge(true, `${substations.length} substations · Elia Hosting Capacity export`);
+  populateVoltageFilter();
+}
+
+function populateVoltageFilter() {
+  const voltages = [...new Set(substations.map(s => s.voltage))].sort((a, b) => b - a);
+  const select = document.getElementById('voltage-filter');
+  voltages.forEach(v => {
+    const count = substations.filter(s => s.voltage === v).length;
+    const opt = document.createElement('option');
+    opt.value = v;
+    opt.textContent = `${v} kV (${count})`;
+    select.appendChild(opt);
+  });
+}
+
+// ================================================================
 //  LIVE GRID STRESS — Elia ods124 (physical flows, 380kV lines)
 //  Separate, additive feed. Does NOT touch substation capacity data.
-//  NOTE: opendata.elia.be was returning a portal-wide outage at the
-//  time this was built, so the exact record schema could not be
-//  confirmed. Parsing below is intentionally defensive/generic —
-//  it reports what it can verify (record count, timestamps) rather
-//  than assuming specific field names for line loading %.
+//  NOTE: opendata.elia.be was returning a portal-wide outage while
+//  this was built, so the exact record schema could not be confirmed.
+//  Parsing is intentionally defensive — it reports what it can verify
+//  (record count, a sample timestamp) rather than assuming specific
+//  field names for line loading %. Records are NOT guaranteed to be
+//  the most recent — no order_by is applied, since the correct
+//  timestamp field name is unconfirmed. Labelled "sample reading"
+//  accordingly, not "latest reading".
 // ================================================================
-const LIVE_FLOW_RECORDS_URL =
-  `${ELIA_BASE}/catalog/datasets/ods124/records?limit=50`;
-const LIVE_FLOW_META_URL =
-  `${ELIA_BASE}/catalog/datasets/ods124`;
-
+const LIVE_FLOW_RECORDS_URL = `${ELIA_BASE}/catalog/datasets/ods124/records?limit=50`;
 let liveFlowTimer = null;
 
 function setLiveStatus(state, statusText, subText) {
-  const dot = document.getElementById('live-dot');
-  const statusEl = document.getElementById('live-status-text');
-  const subEl = document.getElementById('live-sub-text');
-  dot.className = 'live-dot ' + state; // 'loading' | 'live' | 'offline'
-  statusEl.textContent = statusText;
-  subEl.textContent = subText || '';
+  document.getElementById('live-dot').className = 'live-dot ' + state;
+  document.getElementById('live-status-text').textContent = statusText;
+  document.getElementById('live-sub-text').textContent = subText || '';
 }
 
 async function fetchLiveFlow() {
   const btn = document.getElementById('live-refresh-btn');
   btn.disabled = true;
   setLiveStatus('loading', 'Checking Elia live feed…', '');
-
   const checkedAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
   try {
@@ -546,18 +372,15 @@ async function fetchLiveFlow() {
     const results = json.results || [];
     if (!results.length) throw new Error('Portal reachable but returned no records');
 
-    // Defensive: don't assume which field is the loading value or line name.
-    // Just surface what's verifiably there — record count and any
-    // timestamp-like field — rather than guessing at line-loading semantics.
     const sample = results[0];
     const timeField = Object.keys(sample).find(k => /date|time/i.test(k));
-    const latestTs = timeField ? sample[timeField] : null;
+    const sampleTs = timeField ? sample[timeField] : null;
 
     setLiveStatus(
       'live',
       `Live — ${results.length} flow records`,
-      latestTs
-        ? `Latest reading: ${new Date(latestTs).toLocaleString()} · checked ${checkedAt}`
+      sampleTs
+        ? `Sample reading: ${new Date(sampleTs).toLocaleString()} (not guaranteed most-recent) · checked ${checkedAt}`
         : `Connected to Elia API · checked ${checkedAt}`
     );
   } catch (e) {
@@ -565,7 +388,7 @@ async function fetchLiveFlow() {
     setLiveStatus(
       'offline',
       'Elia Open Data Portal unavailable',
-      `Portal is currently unreachable (Elia's IT team has flagged this as a known outage) · last checked ${checkedAt}`
+      `Portal is currently unreachable · last checked ${checkedAt}`
     );
   } finally {
     btn.disabled = false;
@@ -573,196 +396,43 @@ async function fetchLiveFlow() {
 }
 
 function startLiveFlowPolling() {
-  fetchLiveFlow(); // immediate first check
+  fetchLiveFlow();
   if (liveFlowTimer) clearInterval(liveFlowTimer);
-  liveFlowTimer = setInterval(fetchLiveFlow, 5 * 60 * 1000); // every 5 min
+  liveFlowTimer = setInterval(fetchLiveFlow, 5 * 60 * 1000);
 }
 window.fetchLiveFlow = fetchLiveFlow;
-
-// ================================================================
-//  FETCH LIVE DATA FROM ELIA API
-// ================================================================
-async function fetchEliaSubstations() {
-  setLoadingMsg('Fetching Elia substation data…');
-  try {
-    const res = await fetch(SUBSTATIONS_URL, { signal: AbortSignal.timeout(8000) });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const json = await res.json();
-
-    if (!json.results || json.results.length === 0) throw new Error('Empty response');
-
-    // Map Elia fields → our format
-    // Real dataset may vary; we parse what we can and assign estimated MW
-    substations = json.results
-      .filter(r => r.geo_point_2d)
-      .map(r => ({
-        name: r.name || r.substation_name || 'Unknown',
-        lat:  r.geo_point_2d.lat,
-        lng:  r.geo_point_2d.lon,
-        voltage: parseInt(r.voltage) || 150,
-        // Elia substation referential doesn't include available MW directly.
-        // We estimate from voltage: 380kV=300–600MW, 150kV=50–250MW, 70kV=20–120MW
-        availableMw: estimateMw(parseInt(r.voltage) || 150),
-      }));
-
-    usingLiveData = true;
-    setSourceBadge(true, `Live — Elia API (${substations.length} substations)`);
-    return true;
-  } catch (e) {
-    console.warn('Elia API failed, using fallback:', e.message);
-    return false;
-  }
-}
-
-function estimateMw(voltage) {
-  // Random seed per voltage tier so substations look varied, not identical
-  const base = voltage === 380 ? 350 : voltage === 150 ? 150 : 60;
-  const variance = voltage === 380 ? 250 : voltage === 150 ? 120 : 60;
-  return base + Math.floor(Math.random() * variance);
-}
 
 // ================================================================
 //  BOOTSTRAP
 // ================================================================
 async function init() {
-  const liveOk = await fetchEliaSubstations();
-
-  if (!liveOk) {
-    substations = FALLBACK_SUBSTATIONS;
-    setSourceBadge(false, 'Elia API unavailable — using curated fallback data');
+  try {
+    await loadHostingCapacity();
+  } catch (e) {
+    console.error('Failed to load hosting capacity data:', e);
+    document.getElementById('loading').innerHTML = `
+      <div class="err">
+        <strong>❌ Could not load hosting capacity data</strong><br><br>
+        ${e.message}<br><br>
+        Make sure <code>${HOSTING_CAPACITY_FILE}</code> is deployed in the same folder as this page.
+      </div>`;
+    return; // don't render a map with no real data — no fabricated fallback
   }
 
   hideLoading();
   renderMap();
-
-  // Live grid stress feed is independent of substation data —
-  // start it without awaiting so a slow/offline API never blocks the map.
-  startLiveFlowPolling();
-}
-
-// ================================================================
-//  MAIN RENDER FUNCTION
-// ================================================================
-function renderMap() {
-  // Clear old markers
-  leafletMarkers.forEach(m => m.remove());
-  leafletMarkers = [];
-
-  const targetMw  = parseInt(document.getElementById('mw-slider').value);
-  const flexPct   = parseInt(document.getElementById('flex-slider').value);
-  const voltFilter = document.getElementById('voltage-filter').value;
-
-  // Update displays
-  document.getElementById('mw-display').textContent   = targetMw + ' MW';
-  document.getElementById('flex-display').textContent = flexPct + '%';
-
-  // Filter by voltage
-  const filtered = substations.filter(s =>
-    voltFilter === 'all' || s.voltage === parseInt(voltFilter)
-  );
-
-  // Classify each substation
-  const classified = filtered.map(s => classify(s, targetMw, flexPct));
-
-  // Stats
-  const ok       = classified.filter(s => s.status === 'ok').length;
-  const blocked  = classified.filter(s => s.status === 'blocked').length;
-  const unlocked = classified.filter(s => s.status === 'unlocked').length;
-
-  document.getElementById('s-ok').textContent      = ok;
-  document.getElementById('s-blocked').textContent = blocked;
-  document.getElementById('s-unlocked').textContent= unlocked;
-  document.getElementById('s-total').textContent   = classified.length;
-
-  // Insight callout
-  updateInsight(targetMw, flexPct, ok, blocked, unlocked, classified.length);
-
-  // Sort: ok first, then unlocked, then blocked
-  classified.sort((a, b) => {
-    const order = { ok: 0, unlocked: 1, warn: 2, blocked: 3 };
-    return order[a.status] - order[b.status];
-  });
-
-  // Render sidebar list
-  const list = document.getElementById('sub-list');
-  list.innerHTML = classified.slice(0, 20).map(s => {
-    const cls = s.status === 'ok' ? 'ok' : s.status === 'unlocked' ? 'ok' : s.status === 'warn' ? 'warn' : 'blocked';
-    const badgeTxt = s.status === 'ok'
-      ? `✓ ${s.effectiveMw} MW`
-      : s.status === 'unlocked'
-      ? `⚡ unlocked`
-      : s.status === 'warn'
-      ? `~ marginal`
-      : `✗ ${s.effectiveMw} MW`;
-
-    return `
-      <div class="sub-item ${cls}" onclick="zoomTo(${s.lat},${s.lng})">
-        <div class="sub-name">
-          ${s.name}
-          <span class="badge ${cls}">${badgeTxt}</span>
-        </div>
-        <div class="sub-cap">${s.voltage} kV · Headroom: ${s.effectiveMw} MW (base: ${s.availableMw} MW)</div>
-      </div>`;
-  }).join('');
-
-  // Render map markers
-  classified.forEach(s => {
-    const { fill, stroke, opacity, dashed } = getStyle(s.status);
-    const radius = Math.max(7, Math.min(28, Math.sqrt(s.effectiveMw) * 1.2));
-
-    const marker = L.circleMarker([s.lat, s.lng], {
-      radius,
-      fillColor:   fill,
-      color:       stroke,
-      weight:      dashed ? 2 : 1.5,
-      dashArray:   dashed ? '5,4' : null,
-      fillOpacity: opacity,
-      opacity:     1,
-    }).addTo(map);
-
-    const statusLine =
-      s.status === 'ok'      ? `<span style="color:#3fb950;">✓ Can connect ${targetMw} MW</span>` :
-      s.status === 'unlocked'? `<span style="color:#58a6ff;">⚡ Unlocked by ${flexPct}% flexibility</span>` :
-      s.status === 'warn'    ? `<span style="color:#d29922;">~ Marginal — close to limit</span>` :
-                               `<span style="color:#f85149;">✗ Insufficient (${s.effectiveMw} MW available)</span>`;
-
-    marker.bindPopup(`
-      <div style="min-width:210px;font-family:sans-serif;">
-        <b style="font-size:13px;">${s.name}</b>
-        <div style="font-size:11px;color:#888;margin-bottom:6px;">${s.voltage} kV substation</div>
-        ${statusLine}
-        <hr style="margin:6px 0;border-color:#eee;">
-        <table style="font-size:11px;width:100%;border-collapse:collapse;">
-          <tr><td style="color:#666;">Base headroom</td><td style="text-align:right;">${s.availableMw} MW</td></tr>
-          <tr><td style="color:#666;">After ${flexPct}% flex</td><td style="text-align:right;font-weight:bold;">${s.effectiveMw} MW</td></tr>
-          <tr><td style="color:#666;">Your target</td><td style="text-align:right;">${targetMw} MW</td></tr>
-        </table>
-        <div style="margin-top:8px;font-size:10px;color:#aaa;">
-          Flexibility reduces your peak demand, effectively increasing the available headroom from the grid's perspective.
-        </div>
-      </div>
-    `, { maxWidth: 240 });
-
-    leafletMarkers.push(marker);
-  });
+  startLiveFlowPolling(); // independent, non-blocking
 }
 
 // ================================================================
 //  CLASSIFY A SUBSTATION
 // ================================================================
 function classify(s, targetMw, flexPct) {
-  // Flexibility reduces your PEAK demand by flexPct%
-  // So effective demand = targetMw * (1 - flexPct/100)
-  // Which means grid sees less load, so MORE substations qualify
-  const effectiveDemand = targetMw * (1 - flexPct / 100);
-
-  // Effective available MW (grid headroom doesn't change, demand does)
-  // We show it as: how much the substation can serve vs your demand
-  const effectiveMw = s.availableMw; // headroom is fixed; demand is what changes
-
-  const wasBlocked = s.availableMw < targetMw;
-  const nowOk      = s.availableMw >= effectiveDemand;
-  const isWarn     = nowOk && s.availableMw < effectiveDemand * 1.2; // within 20% of limit
+  const availableMw = s.capacity[flexPct] ?? s.capacity[0];
+  const baseMw = s.capacity[0];
+  const nowOk = availableMw >= targetMw;
+  const wasBlocked = baseMw < targetMw;
+  const isWarn = nowOk && availableMw < targetMw * 1.2;
 
   let status;
   if (wasBlocked && nowOk && flexPct > 0) status = 'unlocked';
@@ -770,12 +440,9 @@ function classify(s, targetMw, flexPct) {
   else if (nowOk)                         status = 'ok';
   else                                    status = 'blocked';
 
-  return { ...s, effectiveMw, status };
+  return { ...s, availableMw, status };
 }
 
-// ================================================================
-//  STYLES
-// ================================================================
 function getStyle(status) {
   switch (status) {
     case 'ok':      return { fill:'#3fb950', stroke:'#2ea043', opacity:0.75, dashed:false };
@@ -786,12 +453,93 @@ function getStyle(status) {
 }
 
 // ================================================================
-//  INSIGHT CALLOUT — the "Elia moment"
+//  MAIN RENDER
 // ================================================================
+function renderMap() {
+  leafletMarkers.forEach(m => m.remove());
+  leafletMarkers = [];
+
+  const targetMw   = parseInt(document.getElementById('mw-slider').value);
+  const flexPct    = FLEX_LEVELS[parseInt(document.getElementById('flex-slider').value)];
+  const voltFilter = document.getElementById('voltage-filter').value;
+
+  document.getElementById('mw-display').textContent   = targetMw + ' MW';
+  document.getElementById('flex-display').textContent = flexPct + '%';
+
+  const filtered = substations.filter(s => voltFilter === 'all' || s.voltage === parseInt(voltFilter));
+  const classified = filtered.map(s => classify(s, targetMw, flexPct));
+
+  const ok       = classified.filter(s => s.status === 'ok').length;
+  const blocked  = classified.filter(s => s.status === 'blocked').length;
+  const unlocked = classified.filter(s => s.status === 'unlocked').length;
+
+  document.getElementById('s-ok').textContent       = ok;
+  document.getElementById('s-blocked').textContent  = blocked;
+  document.getElementById('s-unlocked').textContent = unlocked;
+  document.getElementById('s-total').textContent    = classified.length;
+
+  updateInsight(targetMw, flexPct, ok, blocked, unlocked, classified.length);
+
+  classified.sort((a, b) => {
+    const order = { ok: 0, unlocked: 1, warn: 2, blocked: 3 };
+    return order[a.status] - order[b.status];
+  });
+
+  const list = document.getElementById('sub-list');
+  list.innerHTML = classified.slice(0, 30).map(s => {
+    const cls = s.status === 'ok' ? 'ok' : s.status === 'unlocked' ? 'ok' : s.status === 'warn' ? 'warn' : 'blocked';
+    const badgeTxt = s.status === 'ok'      ? `✓ ${Math.round(s.availableMw)} MW`
+                    : s.status === 'unlocked'? `⚡ unlocked`
+                    : s.status === 'warn'    ? `~ marginal`
+                    :                          `✗ ${Math.round(s.availableMw)} MW`;
+    return `
+      <div class="sub-item ${cls}" onclick="zoomTo(${s.lat},${s.lng})">
+        <div class="sub-name">${s.name}<span class="badge ${cls}">${badgeTxt}</span></div>
+        <div class="sub-cap">${s.voltage} kV · ${Math.round(s.availableMw)} MW available @ ${flexPct}% flex</div>
+      </div>`;
+  }).join('');
+
+  classified.forEach(s => {
+    const { fill, stroke, opacity, dashed } = getStyle(s.status);
+    const radius = Math.max(7, Math.min(28, Math.sqrt(Math.max(s.availableMw, 1)) * 1.2));
+
+    const marker = L.circleMarker([s.lat, s.lng], {
+      radius, fillColor: fill, color: stroke,
+      weight: dashed ? 2 : 1.5, dashArray: dashed ? '5,4' : null,
+      fillOpacity: opacity, opacity: 1,
+    }).addTo(map);
+
+    const statusLine =
+      s.status === 'ok'      ? `<span style="color:#3fb950;">✓ Can connect ${targetMw} MW</span>` :
+      s.status === 'unlocked'? `<span style="color:#58a6ff;">⚡ Unlocked by ${flexPct}% flexibility</span>` :
+      s.status === 'warn'    ? `<span style="color:#d29922;">~ Marginal — close to limit</span>` :
+                               `<span style="color:#f85149;">✗ Insufficient (${Math.round(s.availableMw)} MW available)</span>`;
+
+    marker.bindPopup(`
+      <div style="min-width:210px;font-family:sans-serif;">
+        <b style="font-size:13px;">${s.name}</b>
+        <div style="font-size:11px;color:#888;margin-bottom:6px;">${s.voltage} kV substation</div>
+        ${statusLine}
+        <hr style="margin:6px 0;border-color:#eee;">
+        <table style="font-size:11px;width:100%;border-collapse:collapse;">
+          <tr><td style="color:#666;">Available @ 0% flex</td><td style="text-align:right;">${Math.round(s.capacity[0])} MW</td></tr>
+          <tr><td style="color:#666;">Available @ ${flexPct}% flex</td><td style="text-align:right;font-weight:bold;">${Math.round(s.availableMw)} MW</td></tr>
+          <tr><td style="color:#666;">Your target</td><td style="text-align:right;">${targetMw} MW</td></tr>
+        </table>
+        <div style="margin-top:8px;font-size:10px;color:#aaa;">
+          Source: Elia Hosting Capacity Map export (real published figures).
+        </div>
+      </div>
+    `, { maxWidth: 240 });
+
+    leafletMarkers.push(marker);
+  });
+}
+
 function updateInsight(targetMw, flexPct, ok, blocked, unlocked, total) {
   const box = document.getElementById('insight-box');
   if (flexPct === 0) {
-    const pct = Math.round(ok / total * 100);
+    const pct = total ? Math.round(ok / total * 100) : 0;
     box.innerHTML = `At <strong>${targetMw} MW</strong> with no flexibility, <strong>${ok} of ${total}</strong> substations (${pct}%) can accommodate your data center.`;
   } else {
     box.innerHTML = `Adding <strong>${flexPct}% demand flexibility</strong> unlocked <strong>${unlocked} additional</strong> substation${unlocked !== 1 ? 's' : ''}. That's the power of flexibility — fewer MW on the grid's books means more viable connection points.`;
@@ -803,31 +551,22 @@ function updateInsight(targetMw, flexPct, ok, blocked, unlocked, total) {
 // ================================================================
 window.zoomTo = (lat, lng) => map.flyTo([lat, lng], 12, { duration: 1 });
 
-function setLoadingMsg(msg) {
-  document.getElementById('loading-msg').textContent = msg;
-}
-
-function hideLoading() {
-  document.getElementById('loading').style.display = 'none';
-}
+function setLoadingMsg(msg) { document.getElementById('loading-msg').textContent = msg; }
+function hideLoading() { document.getElementById('loading').style.display = 'none'; }
 
 function setSourceBadge(isLive, text) {
   const badge = document.getElementById('source-badge');
-  const span  = document.getElementById('source-text');
-  span.textContent = text;
+  document.getElementById('source-text').textContent = text;
   badge.className = 'source-badge' + (isLive ? '' : ' fallback');
 }
 
 // ================================================================
-//  EVENT LISTENERS
+//  EVENTS + START
 // ================================================================
 document.getElementById('mw-slider').addEventListener('input', renderMap);
 document.getElementById('flex-slider').addEventListener('input', renderMap);
 document.getElementById('voltage-filter').addEventListener('change', renderMap);
 
-// ================================================================
-//  START
-// ================================================================
 init();
 </script>
 </body>
